@@ -264,9 +264,9 @@
 </div>
 
 <div class="controls">
-  <button class="btn-sec" onclick="resetTimer()" title="초기화">↺</button>
-  <button class="btn-main" id="playBtn" onclick="toggleTimer()">▶</button>
-  <button class="btn-sec" onclick="skipSession()" title="건너뛰기">⏭</button>
+  <button class="btn-sec" onclick="resetTimer()" title="초기화" aria-label="타이머 초기화">↺</button>
+  <button class="btn-main" id="playBtn" onclick="toggleTimer()" aria-label="타이머 시작">▶</button>
+  <button class="btn-sec" onclick="skipSession()" title="건너뛰기" aria-label="세션 건너뛰기">⏭</button>
 </div>
 
 <div class="task-input-wrap">
@@ -341,8 +341,8 @@ function updateDisplay() {
   const m = String(Math.floor(remaining / 60)).padStart(2, '0');
   const s = String(remaining % 60).padStart(2, '0');
   display.textContent = `${m}:${s}`;
-  const progress = remaining / totalSecs;
-  ring.style.strokeDashoffset = CIRCUMFERENCE * progress;
+  const elapsed = 1 - (remaining / totalSecs);
+  ring.style.strokeDashoffset = CIRCUMFERENCE * (1 - elapsed);
 }
 
 function toggleTimer() {
@@ -418,13 +418,15 @@ function renderLog() {
     wrap.innerHTML = '<div class="log-empty">완료된 세션이 없습니다</div>';
     return;
   }
-  wrap.innerHTML = log.slice(0, 10).map(l => `
+  wrap.innerHTML = log.slice(0, 10).map(l => {
+    const safe = (str) => str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    return `
     <div class="log-item">
-      <span class="log-task">${l.task}</span>
-      <span class="log-badge">${l.badge}</span>
-      <span class="log-time">${l.time}</span>
+      <span class="log-task">${safe(l.task)}</span>
+      <span class="log-badge">${safe(l.badge)}</span>
+      <span class="log-time">${safe(l.time)}</span>
     </div>
-  `).join('');
+  `}).join('');
 }
 
 function resetTimer() {
